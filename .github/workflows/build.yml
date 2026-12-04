@@ -15,6 +15,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Extract latest source zip
+        run: |
+          rm -rf DivyaAI
+          unzip -o DivyaAI_latest.zip -d .
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -27,11 +32,11 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: cd DivyaAI && gradle assembleDebug --no-daemon --stacktrace
 
       - name: Publish APK to Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Divya AI build ${{ github.run_number }}
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: DivyaAI/app/build/outputs/apk/debug/app-debug.apk
