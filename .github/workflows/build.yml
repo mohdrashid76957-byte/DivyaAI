@@ -18,7 +18,13 @@ jobs:
       - name: Extract latest source zip
         run: |
           rm -rf DivyaAI
-          unzip -o DivyaAI_latest.zip -d .
+          LATEST_ZIP=$(git log --pretty=format: --name-only --diff-filter=A -- '*.zip' | grep -v '^$' | awk '!seen[$0]++' | head -1)
+          echo "Using zip: $LATEST_ZIP"
+          if [ -z "$LATEST_ZIP" ]; then
+            echo "No zip file found in repo history!"
+            exit 1
+          fi
+          unzip -o "$LATEST_ZIP" -d .
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
